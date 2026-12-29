@@ -310,28 +310,71 @@ def admin_dashboard():
     )
 
 
+def project_fields(j: dict, partial: bool = False):
+    """Validate/clean project input. Returns (fields, error). partial=True only checks keys that are present."""
+    f, has = {}, (lambda k: (not partial) or (k in j))
+    if has("title"):
+        f["title"] = clean(j.get("title"), 150)
+        if not f["title"]:
+            return None, "Title is required."
+    if has("category"):
+        f["category"] = clean(j.get("category"), 80)
+        if not f["category"]:
+            return None, "Category is required."
+    if has("status"):
+        f["status"] = str(j.get("status", "OPEN")).upper()
+        if f["status"] not in ("OPEN", "CLOSED"):
+            return None, "Status must be OPEN or CLOSED."
+    if has("deadline"):
+        f["deadline"] = clean(j.get("deadline"), 10)
+        if f["deadline"] and not re.match(r"^\d{4}-\d{2}-\d{2}$", f["deadline"]):
+            return None, "Deadline must be a valid date (YYYY-MM-DD)."
+    if has("payout"):
+        f["payout"] = clean(j.get("payout"), 60)
+    if has("description"):
+        f["description"] = clean_text(j.get("description"), 1000)
+    if has("requirements"):
+        f["requirements"] = clean_text(j.get("requirements"), 3000)
+    return f, None
+
+
 @app.post("/api/admin/projects")
 @admin_required
 def admin_add_project():
-    j = request.get_json(silent=True) or {}
-    title, category = clean(j.get("title"), 150), clean(j.get("category"), 80)
-    status = str(j.get("status", "OPEN")).upper()
-    deadline = clean(j.get("deadline"), 10)
-    if not title or not category or status not in ("OPEN", "CLOSED"):
-        return jsonify(error="Title, category and a valid status are required."), 400
-    if deadline and not re.match(r"^\d{4}-\d{2}-\d{2}$", deadline):
-        return jsonify(error="Deadline must be a valid date (YYYY-MM-DD)."), 400
-    ts = now_ist()
-    pid = next_project_id()
-    db.append_record("Projects", {
-        "id": pid, "title": title, "category": category, "payout": clean(j.get("payout"), 60),
-        "status": status, "description": clean_text(j.get("description"), 1000),
-        "created_at": ts, "updated_at": ts, "deadline": deadline,
-        "requirements": clean_text(j.get("requirements"), 3000),
-    })
-    db.log_audit(ADMIN_EMAIL, "PROJECT_CREATED", f"{pid} {title} [{status}]")
+    f, err = project_fields(request.get_json(silent=True) or {})
+    if err:
+        return jsonify(error=err), 400
+    ts, pid = now_ist(), next_project_id()
+    db.append_record("Projects", {"id": pid, "created_at": ts, "updated_at": ts, **f})
+    db.log_audit(ADMIN_EMAIL, "PROJECT_CREATED", f"{pid} {f['title']} [{f['status']}]")
     invalidate_cache()
     return jsonify(message="Project added.", id=pid)
+
+
+@app.patch("/api/admin/projects/<pid>")
+@admin_required
+def admin_edit_project(pid):
+    f, err = project_fields(request.get_json(silent=True) or {}, partial=True)
+    if err:
+        return jsonify(error=err), 400
+    if not f:
+        return jsonify(error="Nothing to update."), 400
+    if not db.update_cell_by_id("Projects", "id", pid, {**f, "updated_at": now_ist()}):
+        return jsonify(error="Project not found."), 404
+    db.log_audit(ADMIN_EMAIL, "PROJECT_EDITED", f"{pid} fields: {', '.join(sorted(f))}")
+    invalidate_cache()
+    return jsonify(message=f"{pid} updated.")
+
+
+@app.delete("/api/admin/projects/<pid>")
+@admin_required
+def admin_delete_project(pid):
+    project = next((p for p in db.get_records("Projects") if str(p.get("id")) == pid), None)
+    if not project or not db.delete_by_id("Projects", "id", pid):
+        return jsonify(error="Project not found."), 404
+    db.log_audit(ADMIN_EMAIL, "PROJECT_DELETED", f"{pid} {project.get('title', '')}")
+    invalidate_cache()
+    return jsonify(message=f"{pid} deleted.")
 
 
 @app.patch("/api/admin/projects/<pid>/toggle")

@@ -272,10 +272,14 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
+let adminProjects = [];
+let editingProjectId = null;
+
 async function loadAdminDashboard() {
   const res = await fetch("/api/admin/dashboard");
   if (!res.ok) return;
   const data = await res.json();
+  adminProjects = data.projects;
 
   // Projects Table
   document.getElementById("adminProjectsTable").innerHTML = `
@@ -291,9 +295,13 @@ async function loadAdminDashboard() {
             <td>${escapeHtml(p.deadline || "—")}</td>
             <td><span class="${isOpen ? "badge-open" : "badge-closed"}">${escapeHtml(p.status)}</span></td>
             <td>
-              <button class="btn-apply-sm" onclick="toggleProject('${escapeHtml(p.id)}', '${isOpen ? "CLOSED" : "OPEN"}')">
-                Set ${isOpen ? "CLOSED" : "OPEN"}
-              </button>
+              <div class="row-actions">
+                <button class="btn-edit-sm" onclick="editProject('${escapeHtml(p.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button class="btn-apply-sm" onclick="toggleProject('${escapeHtml(p.id)}', '${isOpen ? "CLOSED" : "OPEN"}')">
+                  Set ${isOpen ? "CLOSED" : "OPEN"}
+                </button>
+                <button class="btn-danger-sm" onclick="deleteProject('${escapeHtml(p.id)}')"><i class="fa-solid fa-trash"></i> Delete</button>
+              </div>
             </td>
           </tr>`;
         }).join("")}
@@ -374,29 +382,76 @@ async function loadAdminDashboard() {
     </table>`;
 }
 
-document.getElementById("addProjectForm").addEventListener("submit", async (e) => {
+const projectForm = document.getElementById("addProjectForm");
+
+function resetProjectForm() {
+  editingProjectId = null;
+  projectForm.reset();
+  projectForm.classList.remove("editing");
+  document.getElementById("projFormTitle").textContent = "Publish New Project";
+  document.getElementById("projSubmitBtn").innerHTML = '<i class="fa-solid fa-plus"></i> Add Project';
+  document.getElementById("projCancelEdit").classList.add("hidden");
+}
+
+window.editProject = function (id) {
+  const p = adminProjects.find((x) => String(x.id) === String(id));
+  if (!p) return showToast("Project not found. Refresh and try again.", true);
+  editingProjectId = p.id;
+  document.getElementById("newProjTitle").value = p.title || "";
+  document.getElementById("newProjCategory").value = p.category || "";
+  document.getElementById("newProjPayout").value = p.payout || "";
+  document.getElementById("newProjStatus").value = String(p.status).toUpperCase() === "CLOSED" ? "CLOSED" : "OPEN";
+  document.getElementById("newProjDeadline").value = p.deadline || "";
+  document.getElementById("newProjDesc").value = p.description || "";
+  document.getElementById("newProjReq").value = p.requirements || "";
+  projectForm.classList.add("editing");
+  document.getElementById("projFormTitle").textContent = `Edit Project ${p.id}`;
+  document.getElementById("projSubmitBtn").innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+  document.getElementById("projCancelEdit").classList.remove("hidden");
+  projectForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("newProjTitle").focus({ preventScroll: true });
+};
+
+document.getElementById("projCancelEdit").addEventListener("click", resetProjectForm);
+
+projectForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const res = await fetch("/api/admin/projects", {
-    method: "POST",
+  const body = JSON.stringify({
+    title: document.getElementById("newProjTitle").value,
+    category: document.getElementById("newProjCategory").value,
+    payout: document.getElementById("newProjPayout").value,
+    status: document.getElementById("newProjStatus").value,
+    description: document.getElementById("newProjDesc").value,
+    deadline: document.getElementById("newProjDeadline").value,
+    requirements: document.getElementById("newProjReq").value,
+  });
+  const editing = editingProjectId;
+  const res = await fetch(editing ? `/api/admin/projects/${editing}` : "/api/admin/projects", {
+    method: editing ? "PATCH" : "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title: document.getElementById("newProjTitle").value,
-      category: document.getElementById("newProjCategory").value,
-      payout: document.getElementById("newProjPayout").value,
-      status: document.getElementById("newProjStatus").value,
-      description: document.getElementById("newProjDesc").value,
-      deadline: document.getElementById("newProjDeadline").value,
-      requirements: document.getElementById("newProjReq").value,
-    }),
+    body,
   });
   const data = await res.json();
   if (!res.ok) return showToast(data.error, true);
 
-  showToast("Project saved to Google Sheet!");
-  e.target.reset();
+  showToast(editing ? `${editing} updated.` : "Project saved to Google Sheet!");
+  resetProjectForm();
   loadAdminDashboard();
   loadOverview();
 });
+
+window.deleteProject = async function (id) {
+  const p = adminProjects.find((x) => String(x.id) === String(id));
+  const name = p ? `${p.id} - ${p.title}` : id;
+  if (!confirm(`Delete project "${name}"?\n\nThis cannot be undone. Past applications stay saved in the Job_Submissions sheet.`)) return;
+  const res = await fetch(`/api/admin/projects/${id}`, { method: "DELETE" });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error, true);
+  if (editingProjectId === id) resetProjectForm();
+  showToast(data.message);
+  loadAdminDashboard();
+  loadOverview();
+};
 
 window.toggleProject = async function (id, newStatus) {
   const res = await fetch(`/api/admin/projects/${id}/toggle`, {

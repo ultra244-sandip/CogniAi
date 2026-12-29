@@ -286,7 +286,7 @@
 
         <div id="tabProjects" class="admin-tab-content">
           <form id="addProjectForm" class="inline-panel">
-            <h4>Publish New Project</h4>
+            <h4 id="projFormTitle">Publish New Project</h4>
             <div class="form-row-2">
               <div><label>Project Title <span class="req">*</span></label><input type="text" id="newProjTitle" required placeholder="Project title" /></div>
               <div><label>Category / Role <span class="req">*</span></label><input type="text" id="newProjCategory" required placeholder="e.g. Recordist, QC/QA" /></div>
@@ -303,7 +303,10 @@
             <textarea id="newProjDesc" rows="2" placeholder="One or two lines shown on the project card..."></textarea>
             <label>Full Requirements <span class="opt-tag">(one requirement per line)</span></label>
             <textarea id="newProjReq" rows="4" placeholder="Shown when a visitor taps “View Full Requirements”"></textarea>
-            <button type="submit" class="btn-primary" style="margin-top:8px"><i class="fa-solid fa-plus"></i> Add Project</button>
+            <div class="row-actions" style="margin-top:8px">
+              <button type="submit" class="btn-primary" id="projSubmitBtn"><i class="fa-solid fa-plus"></i> Add Project</button>
+              <button type="button" class="btn-edit-sm hidden" id="projCancelEdit"><i class="fa-solid fa-xmark"></i> Cancel edit</button>
+            </div>
           </form>
           <div id="adminProjectsTable" class="table-wrap"></div>
         </div>

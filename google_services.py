@@ -226,9 +226,9 @@ class GoogleWorkspaceDB:
             headers = SHEET_SCHEMAS[tab]
             for idx, row in enumerate(rows, start=2):
                 if str(row.get(id_col)) == str(target_id):
-                    for key, val in updates.items():
-                        if key in headers:
-                            ws.update_cell(idx, headers.index(key) + 1, str(val))
+                    cells = [gspread.Cell(idx, headers.index(k) + 1, str(v)) for k, v in updates.items() if k in headers]
+                    if cells:  # ONE API call, written as plain text (no formula parsing)
+                        ws.update_cells(cells, value_input_option="RAW")
                     return True
             return False
         else:
