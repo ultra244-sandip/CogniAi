@@ -1,0 +1,8 @@
+.env
+client_secret.json
+cogniai.json
+*.json
+local_fallback_db.json
+local_uploads/
+__pycache__/
+.venv*/

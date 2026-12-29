@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060a17" />
+  <title>Cogni. Ai Workforce | AI Workforce Network</title>
+  <script>try{var t=localStorage.getItem("cogni-theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo1.jpg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- NAVBAR: brand block pinned to the LEFT edge -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#overview" class="brand-block" aria-label="Cogni. Ai Workforce home">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/logo2.jpg') }}" alt="Cogni. Ai Workforce logo" />
+        <div class="brand-text">
+          <span class="brand-name">Cogni. Ai Workforce</span>
+          <span class="brand-subtitle">AI Workforce Network | Discover. Connect. Contribute.</span>
+        </div>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a class="nl" href="#overview">Overview</a>
+        <a class="nl" href="#jobs">Projects &amp; Jobs</a>
+        <a class="nl" href="#feedback">Feedback</a>
+        <a class="nl" href="#how">How It Works</a>
+        <a class="nl" href="#about">About Us</a>
+        <button class="btn-enroll-nav" data-open="enrollModal"><i class="fa-solid fa-user-plus"></i> Join Workforce</button>
+        <button class="btn-admin-nav" data-open="adminModal"><i class="fa-solid fa-lock"></i> Admin Portal</button>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch between dark and light mode" title="Dark / Light mode">
+        <i class="fa-solid fa-sun ti sun"></i><i class="fa-solid fa-moon ti moon"></i>
+        <span class="knob"><i class="fa-solid fa-moon k-moon"></i><i class="fa-solid fa-sun k-sun"></i></span>
+      </button>
+      <button class="burger" id="burger" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- 1. OVERVIEW -->
+  <section id="overview" class="hero-banner">
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="hero-dots-top"></div><div class="hero-dots-bottom"></div>
+    <div class="hero-content">
+      <div class="eyebrow-pill"><span class="pulse-dot"></span> AI WORKFORCE NETWORK</div>
+      <h1>Cogni. Ai Workforce</h1>
+      <p class="hero-tagline-2line">Powering next-gen AI with verified Recordists, QC/QA specialists, Transcriptionists, Video Sourcers, and Global Vendors — discover open projects and submit deliverables seamlessly.</p>
+      <div class="hero-actions">
+        <button class="btn-primary-light btn-xl" data-open="enrollModal"><i class="fa-solid fa-user-plus"></i> Enroll in Workforce</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card reveal" style="--d:0"><div class="stat-ico e"><i class="fa-solid fa-folder-open"></i></div><strong id="statOpen">0</strong><span>Open Projects</span></div>
+        <div class="stat-card reveal" style="--d:1"><div class="stat-ico s"><i class="fa-solid fa-box-archive"></i></div><strong id="statClosed">0</strong><span>Closed Projects</span></div>
+        <div class="stat-card reveal" style="--d:2"><div class="stat-ico g"><i class="fa-solid fa-users"></i></div><strong id="statMembers">0</strong><span>Enrolled Contributors</span></div>
+        <div class="stat-card reveal" style="--d:3"><div class="stat-ico y"><i class="fa-solid fa-star"></i></div><strong id="statReviews">0</strong><span>Community Reviews</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MAIN GRID: Left = Projects | Right = Feedback + Job Apply & Submission -->
+  <main class="wireframe-grid">
+    <section id="jobs" class="panel reveal">
+      <div class="panel-header">
+        <div>
+          <div class="kicker"><i class="fa-solid fa-layer-group"></i> Live Opportunities</div>
+          <h2>Active &amp; Past Projects</h2>
+          <p class="muted">Open / Closed status is controlled by the admin and updates live.</p>
+        </div>
+        <div class="filter-pills">
+          <button class="filter-btn active" data-filter="ALL">All</button>
+          <button class="filter-btn" data-filter="OPEN">Open</button>
+          <button class="filter-btn" data-filter="CLOSED">Closed</button>
+        </div>
+      </div>
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" id="projectSearch" placeholder="Search by title, role or keyword..." autocomplete="off" />
+      </div>
+      <div id="projectsList" class="projects-list">
+        <div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </section>
+
+    <div class="right-stack">
+      <section id="feedback" class="panel reveal" style="--d:1">
+        <div class="panel-header">
+          <div>
+            <div class="kicker"><i class="fa-solid fa-comments"></i> Workforce Voices</div>
+            <h2>Workforce Feedback</h2>
+          </div>
+          <span class="badge-rating" id="feedbackAvgBadge">★ 5.0</span>
+        </div>
+        <div id="feedbackList" class="feedback-list"><div class="skeleton" style="height:70px"></div></div>
+
+        <form id="feedbackForm" class="compact-form">
+          <h3><i class="fa-solid fa-pen-nib" style="color:var(--gold)"></i> Leave Your Feedback</h3>
+          <div class="form-row-2">
+            <div><label for="fbName">Your Name <span class="req">*</span></label><input type="text" id="fbName" placeholder="e.g. Ananya Roy" required maxlength="80" /></div>
+            <div><label for="fbRole">Your Role <span class="opt-tag">(Optional)</span></label><input type="text" id="fbRole" placeholder="e.g. Recordist, QC/QA" maxlength="80" /></div>
+          </div>
+          <label>Your Rating <span class="req">*</span></label>
+          <div class="star-picker" id="starPicker"></div>
+          <input type="hidden" id="fbRating" value="5" />
+          <label for="fbMessage">Your Experience <span class="req">*</span></label>
+          <textarea id="fbMessage" rows="2" placeholder="Share your experience working with Cogni. Ai Workforce..." required maxlength="600"></textarea>
+          <button type="submit" class="btn-primary full-width"><i class="fa-solid fa-paper-plane"></i> Post Feedback</button>
+        </form>
+      </section>
+
+      <section id="submission" class="panel reveal" style="--d:2">
+        <div class="panel-header">
+          <div>
+            <div class="kicker"><i class="fa-solid fa-cloud-arrow-up"></i> Apply &amp; Deliver</div>
+            <h2>Job Apply &amp; Submission Form</h2>
+          </div>
+          <span class="badge-open">Drive Synced</span>
+        </div>
+        <form id="jobSubmissionForm" enctype="multipart/form-data">
+          <label for="subProjectSelect">Select Open Project <span class="req">*</span></label>
+          <select name="project_id" id="subProjectSelect" required><option value="">-- Choose an OPEN project --</option></select>
+          <div class="form-row-2">
+            <div><label>Full Name <span class="req">*</span></label><input type="text" name="applicant_name" placeholder="Your full name" required /></div>
+            <div><label>Email Address <span class="req">*</span></label><input type="email" name="applicant_email" placeholder="you@example.com" required /></div>
+          </div>
+          <label>Upload Deliverable (PDF / DOC / DOCX) <span class="opt-tag">(file or link below)</span></label>
+          <input type="file" name="submission_file" accept=".pdf,.doc,.docx" />
+          <label>Or Paste Google Drive / Doc Link</label>
+          <input type="url" name="submission_doc_link" placeholder="https://docs.google.com/..." />
+          <label>Portfolio Link <span class="opt-tag">(Optional)</span></label>
+          <input type="url" name="portfolio_link" placeholder="https://yourportfolio.com" />
+          <label>Summary Note <span class="opt-tag">(Optional)</span></label>
+          <textarea name="summary_note" rows="2" placeholder="Any notes for our QC team..."></textarea>
+          <button type="submit" class="btn-primary full-width" style="margin-top:14px"><i class="fa-solid fa-circle-check"></i> Apply &amp; Submit</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- 3. HOW IT WORKS -->
+  <section id="how" class="section-wrap">
+    <div class="section-title reveal"><div class="kicker" style="justify-content:center"><i class="fa-solid fa-route"></i> Simple &amp; Transparent</div><h2>How It Works</h2><p>From sign-up to submission in three steps.</p></div>
+    <div class="steps">
+      <div class="step-card reveal" style="--d:0"><span class="step-num">01</span><div class="step-ico"><i class="fa-solid fa-id-card"></i></div><h3>Enroll &amp; Get Noticed</h3><p>Fill the enrollment form with your roles and languages. You get a confirmation email instantly and our team reviews your profile.</p></div>
+      <div class="step-card reveal" style="--d:1"><span class="step-num">02</span><div class="step-ico"><i class="fa-solid fa-list-check"></i></div><h3>Pick an Open Project</h3><p>Browse OPEN projects, check the deadline and tap “View Full Requirements” to see exactly what is expected.</p></div>
+      <div class="step-card reveal" style="--d:2"><span class="step-num">03</span><div class="step-ico"><i class="fa-solid fa-award"></i></div><h3>Apply &amp; Submit Your Work</h3><p>Use the Job Apply &amp; Submission Form to upload your file or share a Drive link, then receive a tracking ID by email.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. ABOUT US -->
+  <section id="about" class="about-section">
+    <div class="about-container reveal">
+      <div class="about-text">
+        <span class="eyebrow">AI WORKFORCE NETWORK | DISCOVER. CONNECT. CONTRIBUTE.</span>
+        <h2>About Cogni. Ai Workforce</h2>
+        <p><strong class="ink-gold">Cogni. Ai Workforce</strong> is a growing network that connects skilled contributors, domain specialists and trusted vendors, in India and abroad, with high-quality AI data projects. We welcome contributors across 20+ Indian languages and English to record speech, transcribe audio, source real-world video and review every deliverable through strict QC/QA.</p>
+        <p style="margin-top:12px">Every project is tracked end to end with secure Google Drive storage, clear open/closed status updates and monthly quality audits, so clients receive dependable data and contributors always know where they stand.</p>
+        <div class="about-pillars">
+          <div class="pillar"><h4><i class="fa-solid fa-language"></i> Multilingual Operations</h4><p>Contributors from 20+ Indian languages and English, from Bengali, Hindi and Tamil to Assamese, Odia and beyond.</p></div>
+          <div class="pillar"><h4><i class="fa-solid fa-layer-group"></i> Specialized Verticals</h4><p>Recordists, QC/QA Analysts, Transcriptionists, Video Sourcers &amp; Global Vendors.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CTA BANNER -->
+  <section class="cta-banner">
+    <div class="cta-inner reveal">
+      <div class="cta-copy">
+        <h2>Ready to contribute or partner with Cogni. Ai Workforce?</h2>
+        <p>Join as a contributor or vendor, pick a project that fits your skills and start delivering.</p>
+        <div class="cta-chips"><span><i class="fa-solid fa-check"></i> Recordist</span><span><i class="fa-solid fa-check"></i> QC / QA</span><span><i class="fa-solid fa-check"></i> Transcription</span><span><i class="fa-solid fa-check"></i> Video Sourcing</span><span><i class="fa-solid fa-check"></i> Global Vendors</span></div>
+      </div>
+      <div class="cta-actions">
+        <button class="btn-primary-light" data-open="enrollModal"><i class="fa-solid fa-user-plus"></i> Enroll as Contributor</button>
+        <button class="btn-outline-light" data-open="adminModal"><i class="fa-solid fa-lock"></i> Founder / Admin Portal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <a href="#overview" class="brand-block">
+          <img class="brand-logo" src="{{ url_for('static', filename='images/logo2.jpg') }}" alt="logo" />
+          <div class="brand-text"><span class="brand-name">Cogni. Ai Workforce</span><span class="brand-subtitle">AI Workforce Network | Discover. Connect. Contribute.</span></div>
+        </a>
+        <p class="tag">A network of verified contributors delivering reliable AI data and quality operations.</p>
+      </div>
+      <div><h5>Platform</h5><ul><li><a href="#overview">Overview</a></li><li><a href="#jobs">Open Projects</a></li><li><a href="#feedback">Community Feedback</a></li><li><a href="#submission">Apply &amp; Submit</a></li></ul></div>
+      <div><h5>Workforce</h5><ul><li><button data-open="enrollModal">Contributor Enrollment</button></li><li><a href="#how">How It Works</a></li><li><a href="#about">About Us</a></li><li><button data-open="adminModal" style="color:var(--gold-hi)">Admin Dashboard</button></li></ul></div>
+      <div><h5>Contact &amp; Operations</h5><ul>
+        {% if contact_email %}<li><a href="mailto:{{ contact_email }}"><i class="fa-solid fa-envelope"></i> {{ contact_email }}</a></li>{% endif %}
+        <li><span class="plain"><i class="fa-solid fa-location-dot"></i> Remote-first • India</span></li>
+        <li><span class="plain"><i class="fa-brands fa-google-drive"></i> Google Drive &amp; Sheets synced</span></li></ul></div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 <strong>Cogni. Ai Workforce</strong> — AI Workforce Network | Discover. Connect. Contribute.</div>
+  </footer>
+
+  <!-- ENROLLMENT MODAL -->
+  <div id="enrollModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-row"><i class="fa-solid fa-users icon-md"></i><h2>Join Cogni. Ai Workforce</h2></div>
+        <button class="close-btn" data-close="enrollModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted">Fields marked <span class="req" style="margin:0">*</span> are mandatory.</p>
+      <form id="enrollForm" enctype="multipart/form-data">
+        <div class="form-row-2">
+          <div><label>Full Name <span class="req">*</span></label><input type="text" name="full_name" required placeholder="Full name" /></div>
+          <div><label>Email Address <span class="req">*</span></label><input type="email" name="email" required placeholder="name@email.com" /></div>
+        </div>
+        <label>Phone / WhatsApp Number <span class="req">*</span></label>
+        <input type="tel" name="phone" required placeholder="+91 XXXXX XXXXX" />
+
+        <label>Select Your Roles / Specializations <span class="opt-tag">(Optional)</span></label>
+        <div class="checkbox-grid">
+          <label class="chip"><input type="checkbox" name="roles" value="Recordist" /> Recordist</label>
+          <label class="chip"><input type="checkbox" name="roles" value="QC/QA" /> QC/QA</label>
+          <label class="chip"><input type="checkbox" name="roles" value="Transcription" /> Transcription</label>
+          <label class="chip"><input type="checkbox" name="roles" value="Video Sourcing" /> Video Sourcing</label>
+          <label class="chip"><input type="checkbox" name="roles" value="Vendor" /> Vendor</label>
+          <label class="chip"><input type="checkbox" name="roles" value="Foreign Vendor" /> Foreign Vendor</label>
+          <label class="chip"><input type="checkbox" name="roles" value="Others" id="roleOthersCheckbox" /> Others</label>
+        </div>
+        <div id="otherRoleWrapper" class="hidden">
+          <label>Specify Your Role (Others) <span class="req">*</span></label>
+          <input type="text" name="other_role_details" id="otherRoleInput" placeholder="Write the role or service you offer..." />
+        </div>
+
+        <label for="langTrigger">Languages Known <span class="req">*</span> <span class="opt-tag">(choose one or more)</span></label>
+        <div class="multiselect" id="langSelect">
+          <button type="button" class="ms-trigger" id="langTrigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="ms-value" id="langValue"><span class="ms-placeholder">Select one or more languages</span></span>
+            <i class="fa-solid fa-chevron-down ms-caret"></i>
+          </button>
+          <div class="ms-panel hidden" id="langPanel">
+            <div class="ms-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="langSearch" placeholder="Search language..." autocomplete="off" /></div>
+            <div class="ms-actions"><span id="langCount">0 selected</span><button type="button" id="langClear">Clear all</button></div>
+            <div class="ms-list" id="langList" role="listbox" aria-multiselectable="true"></div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div><label>Upload Resume / CV (PDF/DOC) <span class="opt-tag">(Optional)</span></label><input type="file" name="resume_file" accept=".pdf,.doc,.docx" /></div>
+          <div><label>Google Drive Resume Link <span class="opt-tag">(Optional)</span></label><input type="url" name="resume_drive_link" placeholder="https://drive.google.com/..." /></div>
+        </div>
+        <button type="submit" class="btn-primary full-width" style="margin-top:18px"><i class="fa-solid fa-rocket"></i> Complete Enrollment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-row"><i class="fa-solid fa-shield-halved icon-md"></i><h2>Admin Control Center</h2></div>
+        <button class="close-btn" data-close="adminModal" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="adminLoginForm" style="max-width:440px;margin:0 auto">
+        <p class="muted">Secured with server-side password hashing, HttpOnly cookies and rate limiting.</p>
+        <label>Admin Email <span class="req">*</span></label>
+        <input type="email" id="adminEmailInput" required placeholder="admin@example.com" />
+        <label>Admin Password <span class="req">*</span></label>
+        <input type="password" id="adminPasswordInput" required placeholder="••••••••" />
+        <button type="submit" class="btn-primary full-width" style="margin-top:16px"><i class="fa-solid fa-key"></i> Secure Login</button>
+      </form>
+
+      <div id="adminDashboardView" class="hidden">
+        <div class="admin-topbar">
+          <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="tabProjects">Projects</button>
+            <button class="tab-btn" data-tab="tabEnrollments">Enrollments</button>
+            <button class="tab-btn" data-tab="tabSubmissions">Submissions</button>
+            <button class="tab-btn" data-tab="tabFeedbacks">Feedbacks</button>
+            <button class="tab-btn" data-tab="tabAudit">1-Month Audit</button>
+          </div>
+          <button id="adminLogoutBtn" class="btn-danger-sm"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+
+        <div id="tabProjects" class="admin-tab-content">
+          <form id="addProjectForm" class="inline-panel">
+            <h4>Publish New Project</h4>
+            <div class="form-row-2">
+              <div><label>Project Title <span class="req">*</span></label><input type="text" id="newProjTitle" required placeholder="Project title" /></div>
+              <div><label>Category / Role <span class="req">*</span></label><input type="text" id="newProjCategory" required placeholder="e.g. Recordist, QC/QA" /></div>
+            </div>
+            <div class="form-row-2">
+              <div><label>Payout / Rate</label><input type="text" id="newProjPayout" placeholder="e.g. ₹400 / hr" /></div>
+              <div><label>Deadline <span class="req">*</span></label><input type="date" id="newProjDeadline" required /></div>
+            </div>
+            <div class="form-row-2">
+              <div><label>Status</label><select id="newProjStatus"><option value="OPEN">OPEN</option><option value="CLOSED">CLOSED</option></select></div>
+              <div></div>
+            </div>
+            <label>Short Description</label>
+            <textarea id="newProjDesc" rows="2" placeholder="One or two lines shown on the project card..."></textarea>
+            <label>Full Requirements <span class="opt-tag">(one requirement per line)</span></label>
+            <textarea id="newProjReq" rows="4" placeholder="Shown when a visitor taps “View Full Requirements”"></textarea>
+            <button type="submit" class="btn-primary" style="margin-top:8px"><i class="fa-solid fa-plus"></i> Add Project</button>
+          </form>
+          <div id="adminProjectsTable" class="table-wrap"></div>
+        </div>
+        <div id="tabEnrollments" class="admin-tab-content hidden"><div id="adminEnrollmentsTable" class="table-wrap"></div></div>
+        <div id="tabSubmissions" class="admin-tab-content hidden"><div id="adminSubmissionsTable" class="table-wrap"></div></div>
+        <div id="tabFeedbacks" class="admin-tab-content hidden"><div id="adminFeedbacksTable" class="table-wrap"></div></div>
+        <div id="tabAudit" class="admin-tab-content hidden">
+          <div class="inline-panel">
+            <h4>1-Month Cycle Audit Report</h4>
+            <p class="muted" style="margin-bottom:10px">Generates a 30-day CSV audit report, uploads it to Google Drive and emails it to the admin.</p>
+            <button id="runAuditBtn" class="btn-primary"><i class="fa-solid fa-file-csv"></i> Generate &amp; Email Audit Report</button>
+            <div id="auditResultBox" class="audit-result hidden"></div>
+          </div>
+          <h4 style="color:var(--gold-hi);margin-bottom:8px">Recent Audit Trail</h4>
+          <div id="adminAuditLogsTable" class="table-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

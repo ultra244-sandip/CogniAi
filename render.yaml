@@ -1,0 +1,60 @@
+# Render Blueprint - FREE web service. Create via: Render Dashboard > New > Blueprint.
+services:
+  - type: web
+    name: cogniai-workforce
+    runtime: python
+    plan: free            # if omitted, Render picks a PAID instance
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: PRODUCTION
+        value: "true"
+      - key: PYTHON_VERSION
+        value: "3.12.9"
+      - key: EMAIL_PROVIDER      # free plan blocks SMTP -> send via Gmail API (HTTPS)
+        value: gmail_api
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: ADMIN_NOTIFY_EMAIL
+        sync: false
+      - key: GMAIL_SENDER
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: GOOGLE_SHEET_ID
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: DRIVE_RESUMES_FOLDER_ID
+        sync: false
+      - key: DRIVE_SUBMISSIONS_FOLDER_ID
+        sync: false
+      - key: DRIVE_AUDITS_FOLDER_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_REFRESH_TOKEN
+        sync: false
+
+# OPTIONAL paid alternative for the monthly audit (Render cron jobs have a $1/month minimum).
+# The free option is the GitHub Actions workflow in .github/workflows/monthly-audit.yml
+#
+#  - type: cron
+#    name: cogniai-monthly-audit
+#    runtime: python
+#    schedule: "0 9 1 * *"
+#    buildCommand: echo "no build needed"
+#    startCommand: >-
+#      python -c "import os,urllib.request as u; r=u.Request(os.environ['APP_URL']+'/api/cron/monthly-audit',method='POST',headers={'X-Cron-Secret':os.environ['CRON_SECRET']}); print(u.urlopen(r,timeout=150).read().decode())"
+#    envVars:
+#      - key: APP_URL
+#        sync: false
+#      - key: CRON_SECRET
+#        sync: false
