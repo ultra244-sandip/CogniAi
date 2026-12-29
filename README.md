@@ -14,29 +14,11 @@ A full-stack web platform where contributors enroll, find open AI-data projects,
 ![Google Drive](https://img.shields.io/badge/Storage-Google%20Drive-4285F4?logo=googledrive&logoColor=white)
 ![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=black)
 
-**[Live site](https://YOUR-APP.onrender.com)** · **[Features](#-features)** · **[Quick start](#-quick-start)** · **[Deploy](#-deploy-on-render-free-plan)** · **[API](#-api-reference)**
-
-<img src="docs/screenshots/home-dark.jpg" alt="Home page, dark mode" width="900" />
 
 </div>
 
 ---
 
-## 📸 Screenshots
-
-| Projects with full requirements (dark) | Projects (light mode) |
-|:---:|:---:|
-| <img src="docs/screenshots/projects-dark.jpg" width="440" /> | <img src="docs/screenshots/projects-light.jpg" width="440" /> |
-
-| Enrollment form with language picker | Admin: edit a project |
-|:---:|:---:|
-| <img src="docs/screenshots/enroll-form.jpg" width="440" /> | <img src="docs/screenshots/admin-edit.jpg" width="440" /> |
-
-<details>
-<summary><b>Mobile layout</b> (Projects → Apply &amp; Submission form → Feedback)</summary>
-<br />
-<img src="docs/screenshots/mobile.jpg" alt="Mobile layout" width="300" />
-</details>
 
 ## ✨ Features
 
