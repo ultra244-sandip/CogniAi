@@ -18,13 +18,15 @@ function showToast(msg, isError = false) {
 }
 
 /* ---------------- Load Public Overview ---------------- */
+const statusOf = (p) => String(p.status || "").toUpperCase();
+const STATUS_RANK = { OPEN: 0, UPCOMING: 1, CLOSED: 2 };
 async function loadOverview() {
   try {
     const res = await fetch("/api/public/overview");
     const data = await res.json();
-    // OPEN projects first, then CLOSED (newest first inside each group)
+    // OPEN first, then UPCOMING, then CLOSED (newest first inside each group)
     allProjects = (data.projects || []).slice().sort((x, y) =>
-      (String(x.status).toUpperCase() === "OPEN" ? 0 : 1) - (String(y.status).toUpperCase() === "OPEN" ? 0 : 1));
+      (STATUS_RANK[statusOf(x)] ?? 3) - (STATUS_RANK[statusOf(y)] ?? 3));
 
     setStat("statOpen", data.stats.open_projects);
     setStat("statClosed", data.stats.closed_projects);
@@ -73,13 +75,16 @@ function renderProjects() {
   }
 
   container.innerHTML = filtered.map((p, i) => {
-    const isOpen = String(p.status).toUpperCase() === "OPEN";
+    const st = statusOf(p);
+    const isOpen = st === "OPEN";
+    const isUpcoming = st === "UPCOMING";
     const dl = deadlineInfo(p.deadline, isOpen);
+    const badge = isOpen ? ["badge-open", "OPEN"] : isUpcoming ? ["badge-upcoming", "UPCOMING"] : ["badge-closed", "CLOSED"];
     return `
-      <article class="project-card ${isOpen ? "" : "is-closed"}" style="--i:${i}">
+      <article class="project-card ${isOpen ? "" : isUpcoming ? "is-upcoming" : "is-closed"}" style="--i:${i}">
         <div class="project-top">
           <h3>${escapeHtml(p.title)}</h3>
-          <span class="${isOpen ? "badge-open" : "badge-closed"}">${isOpen ? "OPEN" : "CLOSED"}</span>
+          <span class="${badge[0]}">${badge[1]}</span>
         </div>
         <div class="project-meta">
           <span class="meta-chip"><i class="fa-solid fa-hashtag"></i>${escapeHtml(p.id)}</span>
@@ -91,7 +96,7 @@ function renderProjects() {
         <div class="project-actions">
           <button type="button" class="req-toggle" aria-expanded="false"><span>View Full Requirements</span> <i class="fa-solid fa-chevron-down"></i></button>
           <button class="btn-apply-sm" ${isOpen ? `onclick="selectProjectForSubmission('${escapeHtml(p.id)}')"` : "disabled"}>
-            ${isOpen ? 'Apply / Submit Work <i class="fa-solid fa-arrow-right"></i>' : "Submissions Closed"}
+            ${isOpen ? 'Apply / Submit Work <i class="fa-solid fa-arrow-right"></i>' : isUpcoming ? '<i class="fa-regular fa-clock"></i> Opens Soon' : "Submissions Closed"}
           </button>
         </div>
         <div class="req-panel"><div class="req-inner"><div class="req-body"><h4>Full Requirements</h4>${reqList(p.requirements)}</div></div></div>
@@ -287,19 +292,22 @@ async function loadAdminDashboard() {
       <thead><tr><th>ID</th><th>Title</th><th>Role</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead>
       <tbody>
         ${data.projects.map((p) => {
-          const isOpen = String(p.status).toUpperCase() === "OPEN";
+          const st = statusOf(p);
+          const isOpen = st === "OPEN";
+          const badgeCls = isOpen ? "badge-open" : st === "UPCOMING" ? "badge-upcoming" : "badge-closed";
+          const mainBtn = st === "UPCOMING"
+            ? `<button class="btn-apply-sm" onclick="toggleProject('${escapeHtml(p.id)}', 'OPEN')"><i class="fa-solid fa-play"></i> Start / Open</button>`
+            : `<button class="btn-apply-sm" onclick="toggleProject('${escapeHtml(p.id)}', '${isOpen ? "CLOSED" : "OPEN"}')">Set ${isOpen ? "CLOSED" : "OPEN"}</button>`;
           return `<tr>
             <td>${escapeHtml(p.id)}</td>
             <td>${escapeHtml(p.title)}</td>
             <td>${escapeHtml(p.category)}</td>
             <td>${escapeHtml(p.deadline || "—")}</td>
-            <td><span class="${isOpen ? "badge-open" : "badge-closed"}">${escapeHtml(p.status)}</span></td>
+            <td><span class="${badgeCls}">${escapeHtml(p.status)}</span></td>
             <td>
               <div class="row-actions">
                 <button class="btn-edit-sm" onclick="editProject('${escapeHtml(p.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
-                <button class="btn-apply-sm" onclick="toggleProject('${escapeHtml(p.id)}', '${isOpen ? "CLOSED" : "OPEN"}')">
-                  Set ${isOpen ? "CLOSED" : "OPEN"}
-                </button>
+                ${mainBtn}
                 <button class="btn-danger-sm" onclick="deleteProject('${escapeHtml(p.id)}')"><i class="fa-solid fa-trash"></i> Delete</button>
               </div>
             </td>
@@ -331,7 +339,7 @@ async function loadAdminDashboard() {
   // Submissions Table
   document.getElementById("adminSubmissionsTable").innerHTML = `
     <table>
-      <thead><tr><th>Date/Time (IST)</th><th>Project</th><th>Applicant</th><th>Deliverables</th><th>Optional Info</th></tr></thead>
+      <thead><tr><th>Date/Time (IST)</th><th>Project</th><th>Applicant</th><th>Deliverables</th><th>Optional Info</th><th>UPI ID</th></tr></thead>
       <tbody>
         ${data.submissions.map((s) => `
           <tr>
@@ -346,6 +354,7 @@ async function loadAdminDashboard() {
               ${s.portfolio_link ? `<a href="${escapeHtml(s.portfolio_link)}" target="_blank">Portfolio</a><br/>` : ""}
               ${escapeHtml(s.summary_note || "—")}
             </td>
+            <td>${escapeHtml(s.upi_id || "—")}</td>
           </tr>`).join("")}
       </tbody>
     </table>`;
@@ -400,7 +409,7 @@ window.editProject = function (id) {
   document.getElementById("newProjTitle").value = p.title || "";
   document.getElementById("newProjCategory").value = p.category || "";
   document.getElementById("newProjPayout").value = p.payout || "";
-  document.getElementById("newProjStatus").value = String(p.status).toUpperCase() === "CLOSED" ? "CLOSED" : "OPEN";
+  document.getElementById("newProjStatus").value = ["OPEN", "UPCOMING", "CLOSED"].includes(statusOf(p)) ? statusOf(p) : "OPEN";
   document.getElementById("newProjDeadline").value = p.deadline || "";
   document.getElementById("newProjDesc").value = p.description || "";
   document.getElementById("newProjReq").value = p.requirements || "";

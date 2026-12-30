@@ -33,7 +33,7 @@ SHEET_SCHEMAS = {
     "Job_Submissions": [
         "sub_id", "timestamp_ist", "project_id", "project_title",
         "applicant_name", "applicant_email", "submission_file_url",
-        "submission_doc_link", "portfolio_link", "summary_note", "status"
+        "submission_doc_link", "portfolio_link", "summary_note", "status", "upi_id"
     ],
     "Feedbacks": [
         "feedback_id", "timestamp_ist", "name", "role",
@@ -80,6 +80,18 @@ DEFAULT_PROJECTS = [
         "updated_at": "2026-11-28 18:00:00 IST",
         "deadline": "2026-11-28",
         "requirements": "Fluent in English and Bengali\nVerbatim transcription with timestamps\nProject completed - no longer accepting submissions",
+    },
+    {
+        "id": "PRJ-104",
+        "title": "Marathi & Gujarati Speech Collection",
+        "category": "Recordist",
+        "payout": "₹450 / Valid Hour",
+        "status": "UPCOMING",
+        "description": "Opening soon: record natural conversational prompts in Marathi and Gujarati for speech AI training.",
+        "created_at": "2026-12-10 10:00:00 IST",
+        "updated_at": "2026-12-10 10:00:00 IST",
+        "deadline": "2027-03-15",
+        "requirements": "Native Marathi or Gujarati speaker\nQuiet room and a decent headset or phone microphone\nThe full guidelines will be shared when the project opens",
     },
 ]
 

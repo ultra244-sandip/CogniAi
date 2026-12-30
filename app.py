@@ -49,8 +49,10 @@ for _w in email_audit.config_warnings():
     print(f"[WARN] {_w}")
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+UPI_RE = re.compile(r"^[A-Za-z0-9.\-_]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}$")  # e.g. name@okhdfcbank
 PHONE_RE = re.compile(r"^\+?[0-9\s\-()]{7,20}$")
 ALLOWED_EXT = {".pdf", ".doc", ".docx"}
+STATUSES = ("OPEN", "UPCOMING", "CLOSED")
 
 
 # ---------------- helpers ----------------
@@ -155,6 +157,7 @@ def overview():
         "feedbacks": list(reversed(feedbacks))[:30],
         "stats": {
             "open_projects": sum(1 for p in projects if str(p.get("status", "")).upper() == "OPEN"),
+            "upcoming_projects": sum(1 for p in projects if str(p.get("status", "")).upper() == "UPCOMING"),
             "closed_projects": sum(1 for p in projects if str(p.get("status", "")).upper() == "CLOSED"),
             "community_reviews": len(feedbacks),
             "workforce_members": members,
@@ -213,16 +216,22 @@ def submit_job():
     name, email = clean(f.get("applicant_name"), 100), clean(f.get("applicant_email"), 120).lower()
     doc_link, portfolio = clean(f.get("submission_doc_link"), 500), clean(f.get("portfolio_link"), 500)
     note = clean_text(f.get("summary_note"))
+    upi = clean(f.get("upi_id"), 100)  # optional payment detail
 
     project = next((p for p in db.get_records("Projects") if str(p.get("id")) == pid), None)
     if not project:
         return jsonify(error="Please select a project."), 400
-    if str(project.get("status", "")).upper() != "OPEN":
-        return jsonify(error="This project is closed for submissions."), 400  # enforced server-side
+    state = str(project.get("status", "")).upper()
+    if state == "UPCOMING":  # enforced server-side
+        return jsonify(error="This project has not opened yet. Please check back soon."), 400
+    if state != "OPEN":
+        return jsonify(error="This project is closed for submissions."), 400
     if not name or not EMAIL_RE.match(email):
         return jsonify(error="Please enter a valid name and email."), 400
     if not (valid_url(doc_link) and valid_url(portfolio)):
         return jsonify(error="Links must start with http:// or https://"), 400
+    if upi and not UPI_RE.match(upi):
+        return jsonify(error="Please enter a valid UPI ID (for example name@bank) or leave it empty."), 400
 
     sub_id = f"SUB-{uuid.uuid4().hex[:8].upper()}"
     url, err = save_upload(request.files.get("submission_file"), sub_id, "DRIVE_SUBMISSIONS_FOLDER_ID")
@@ -237,7 +246,7 @@ def submit_job():
         "sub_id": sub_id, "timestamp_ist": now_ist(), "project_id": pid,
         "project_title": project.get("title", ""), "applicant_name": name, "applicant_email": email,
         "submission_file_url": url, "submission_doc_link": doc_link, "portfolio_link": portfolio,
-        "summary_note": note, "status": "RECEIVED",
+        "summary_note": note, "status": "RECEIVED", "upi_id": upi,
     }
     db.append_record("Job_Submissions", record)
     db.log_audit("PUBLIC", "JOB_SUBMISSION", f"{sub_id} -> {pid}")
@@ -323,8 +332,8 @@ def project_fields(j: dict, partial: bool = False):
             return None, "Category is required."
     if has("status"):
         f["status"] = str(j.get("status", "OPEN")).upper()
-        if f["status"] not in ("OPEN", "CLOSED"):
-            return None, "Status must be OPEN or CLOSED."
+        if f["status"] not in STATUSES:
+            return None, "Status must be OPEN, UPCOMING or CLOSED."
     if has("deadline"):
         f["deadline"] = clean(j.get("deadline"), 10)
         if f["deadline"] and not re.match(r"^\d{4}-\d{2}-\d{2}$", f["deadline"]):
@@ -381,8 +390,8 @@ def admin_delete_project(pid):
 @admin_required
 def admin_toggle_project(pid):
     status = str((request.get_json(silent=True) or {}).get("status", "")).upper()
-    if status not in ("OPEN", "CLOSED"):
-        return jsonify(error="Status must be OPEN or CLOSED."), 400
+    if status not in STATUSES:
+        return jsonify(error="Status must be OPEN, UPCOMING or CLOSED."), 400
     if not db.update_cell_by_id("Projects", "id", pid, {"status": status, "updated_at": now_ist()}):
         return jsonify(error="Project not found."), 404
     db.log_audit(ADMIN_EMAIL, "PROJECT_STATUS", f"{pid} -> {status}")

@@ -189,6 +189,7 @@ def notify_job_submission(record: dict):
         <p><strong>Uploaded File (Drive):</strong> {record.get('submission_file_url') or 'None'}</p>
         <p><strong>Submitted Doc/Drive Link:</strong> {record.get('submission_doc_link') or 'None'}</p>
         <p><strong>Portfolio (Optional):</strong> {record.get('portfolio_link') or 'Not provided'}</p>
+        <p><strong>UPI ID (Optional):</strong> {record.get('upi_id') or 'Not provided'}</p>
         <p><strong>Summary Note (Optional):</strong> {record.get('summary_note') or 'Not provided'}</p>
       </div>
     </div>
@@ -266,7 +267,8 @@ def generate_monthly_audit_report(db, days: int = 30) -> dict:
     recent_logs = in_window(audit_logs)
 
     open_projects = sum(1 for p in projects if str(p.get("status", "")).upper() == "OPEN")
-    closed_projects = len(projects) - open_projects
+    upcoming_projects = sum(1 for p in projects if str(p.get("status", "")).upper() == "UPCOMING")
+    closed_projects = len(projects) - open_projects - upcoming_projects
 
     role_counts = Counter()
     lang_counts = Counter()
@@ -291,7 +293,7 @@ def generate_monthly_audit_report(db, days: int = 30) -> dict:
     writer.writerow(["Generated At (IST)", now.strftime("%Y-%m-%d %H:%M:%S IST")])
     writer.writerow([])
     writer.writerow(["KPI Summary", "Value"])
-    writer.writerow(["Total Projects (Open / Closed)", f"{len(projects)} ({open_projects} Open / {closed_projects} Closed)"])
+    writer.writerow(["Total Projects (Open / Upcoming / Closed)", f"{len(projects)} ({open_projects} Open / {upcoming_projects} Upcoming / {closed_projects} Closed)"])
     writer.writerow(["New Enrollments (Last 30 Days)", len(recent_enrolls)])
     writer.writerow(["New Job Submissions (Last 30 Days)", len(recent_subs)])
     writer.writerow(["New Feedbacks (Last 30 Days)", len(recent_fbs)])
@@ -318,6 +320,7 @@ def generate_monthly_audit_report(db, days: int = 30) -> dict:
         "period": period_label,
         "generated_at": now.strftime("%Y-%m-%d %H:%M:%S IST"),
         "open_projects": open_projects,
+        "upcoming_projects": upcoming_projects,
         "closed_projects": closed_projects,
         "new_enrollments": len(recent_enrolls),
         "new_submissions": len(recent_subs),
@@ -338,7 +341,7 @@ def generate_monthly_audit_report(db, days: int = 30) -> dict:
       </div>
       <div style="padding:20px;color:#1e293b;line-height:1.7;">
         <ul>
-          <li><strong>Projects:</strong> {open_projects} Open / {closed_projects} Closed</li>
+          <li><strong>Projects:</strong> {open_projects} Open / {upcoming_projects} Upcoming / {closed_projects} Closed</li>
           <li><strong>Enrollments (30d):</strong> {len(recent_enrolls)}</li>
           <li><strong>Job Submissions (30d):</strong> {len(recent_subs)}</li>
           <li><strong>Feedbacks (30d):</strong> {len(recent_fbs)} (Avg Rating: {avg_rating}/5)</li>
